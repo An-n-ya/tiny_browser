@@ -1,14 +1,13 @@
-from url import URL
-from render import show
+from render.tk import tkBrowser
+import tkinter
 def main():
     print("Hello from tiny-browser!")
 
-def load(url: URL):
-    body = url.request()
-    show(body)
 
 
 if __name__ == "__main__":
     import sys
-    load(URL(sys.argv[1]))
+    browser = tkBrowser()
+    browser.load(sys.argv[1])
+    tkinter.mainloop()
 
