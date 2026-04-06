@@ -1,33 +1,32 @@
+from os import WEXITED
 import tkinter
+from render import Text
+from render import Tag
+from render.layout import Layout
 from url import URL
 from tkinter import font as tkfont
-WIDTH, HEIGHT = 800, 600
-HSTEP, VSTEP = 13, 18
-SCROLL_STEP = 100
+from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
 
-def lex(body: str) -> str:
+def lex(body: str) -> list:
+    out = []
+    buffer = ""
     text = ""
     in_tag = False
     for c in body:
         if c == "<":
             in_tag = True
+            if buffer: out.append(Text(buffer))
+            buffer = ""
         elif c == ">":
             in_tag = False
-        elif not in_tag:
-            text += c
-    return text
-
-def layout(text: str) -> list:
-    display_list = []
-    cursor_x, cursor_y = HSTEP, VSTEP
-    for c in text:
-        display_list.append((cursor_x, cursor_y, c))
-        if cursor_x >= WIDTH - HSTEP:
-            cursor_y += VSTEP
-            cursor_x = HSTEP
+            if buffer: out.append(Tag(buffer))
+            buffer = ""
         else:
-            cursor_x += HSTEP
-    return display_list
+            buffer += c
+    if not in_tag and buffer:
+        out.append(Text(buffer))
+    return out
+
 
 
 class tkBrowser:
@@ -39,25 +38,13 @@ class tkBrowser:
             height=HEIGHT
         )
         self.canvas.pack()
-        # print(tkinter.TkVersion)
-        # print(self.window.tk.call("info", "patchlevel"))
-        # self.window.tk.call("lappend", "fontpath", "/usr/share/fonts/wenquanyi/wqy-microhei")
         families = tkfont.families()
         cjk = [f for f in families if any(k in f for k in ["WenQuanYi", "lxgw", "LXGW", "cjk", "CJK", "Hei", "Song"])]
         print(cjk)
 
-        bi_times = tkfont.Font(
-            family="Adobe Times",
-            size=16,
-            weight="bold",
-            slant="italic"
-        )
-        self.font = tkfont.Font(family="WenQuanYi Micro Hei", size=16)
-        self.font = bi_times
         self.scroll = 0
         self.window.bind_all("<Down>", self.scrolldown)
         self.window.bind_all("<Up>", self.scrollup)
-        print(self.font.actual())
 
     def scrollup(self, e):
         self.scroll -= SCROLL_STEP
@@ -72,16 +59,17 @@ class tkBrowser:
         body = URL(url).request()
         # self.canvas.create_rectangle(10,20, 400,300)
         # self.canvas.create_text(200,150,text="Hi!!")
-        text = lex(body)
-        self.display_list = layout(text)
+        tokens = lex(body)
+        self.display_list = Layout(tokens).display_list
         self.draw()
         self.window.mainloop()
 
 
     def draw(self):
         self.canvas.delete("all")
-        for x, y, c in self.display_list:
+        for x, y, c, font in self.display_list:
             if y > self.scroll + HEIGHT: continue
-            if y + VSTEP < self.scroll: continue
-            self.canvas.create_text(x, y - self.scroll, text=c, font=self.font)
+            vertical_step = font.metrics("linespace") * 1.25
+            if y + vertical_step < self.scroll: continue
+            self.canvas.create_text(x, y - self.scroll, text=c, font=font, anchor="nw")
 
