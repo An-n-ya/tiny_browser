@@ -1,7 +1,20 @@
+import tkinter
 from render import Text
 from render import WIDTH, HSTEP, VSTEP
 from url import URL
 from tkinter import font as tkfont
+FONTS = {}
+def get_font(size, weight, style):
+    key = (size, weight, style)
+    if key not in FONTS:
+        font = tkfont.Font(
+            size=size,
+            weight=weight,
+            slant=style
+        )
+        label = tkinter.Label(font=font)
+        FONTS[key] = (font, label)
+    return FONTS[key][0]
 class Layout:
     def __init__(self, tokens: list) -> None:
         self.display_list = []
@@ -41,12 +54,7 @@ class Layout:
             self.cursor_y += VSTEP
 
     def word(self, word: str):
-        font = tkfont.Font(
-            family="DejaVu Sans",
-            size=self.size,
-            weight=self.weight,
-            slant=self.style
-        )
+        font = get_font(self.size, self.weight, self.style)
         w = font.measure(word)
         if self.cursor_x + w > WIDTH - HSTEP:
             self.flush()
