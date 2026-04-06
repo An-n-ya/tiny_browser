@@ -57,8 +57,6 @@ class tkBrowser:
 
     def load(self, url:str):
         body = URL(url).request()
-        # self.canvas.create_rectangle(10,20, 400,300)
-        # self.canvas.create_text(200,150,text="Hi!!")
         tokens = lex(body)
         self.display_list = Layout(tokens).display_list
         self.draw()

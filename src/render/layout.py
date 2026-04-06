@@ -8,8 +8,11 @@ class Layout:
         self.cursor_x, self.cursor_y = HSTEP, VSTEP
         self.weight = "normal"
         self.style = "roman"
+        self.size = 16
+        self.line = []
         for tok in tokens:
             self.token(tok)
+        self.flush()
 
     def token(self, tok):
         if isinstance(tok, Text):
@@ -23,19 +26,43 @@ class Layout:
             self.weight = "bold"
         elif tok.tag == "/b":
             self.weight = "normal"
+        elif tok.tag == "small":
+            self.size -= 2
+        elif tok.tag == "/small":
+            self.size += 2
+        elif tok.tag == "big":
+            self.size += 4
+        elif tok.tag == "/big":
+            self.size -= 4
+        elif tok.tag == "br":
+            self.flush()
+        elif tok.tag == "/p":
+            self.flush()
+            self.cursor_y += VSTEP
 
     def word(self, word: str):
         font = tkfont.Font(
-            family="Adobe Helvetica",
-            size=16,
+            family="DejaVu Sans",
+            size=self.size,
             weight=self.weight,
             slant=self.style
         )
         w = font.measure(word)
-        if self.cursor_x + w >= WIDTH:
-            self.cursor_y += font.metrics("linespace") * 1.25
-            self.cursor_x = HSTEP
-        self.display_list.append((self.cursor_x, self.cursor_y, word, font))
+        if self.cursor_x + w > WIDTH - HSTEP:
+            self.flush()
+        self.line.append((self.cursor_x, word, font))
         self.cursor_x += w + font.measure(" ")
 
+
+    def flush(self):
+        if not self.line: return
+        max_ascent = max([font.metrics("ascent") for _, _, font in self.line])
+        baseline = self.cursor_y + 1.25 * max_ascent
+        for x, word, font in self.line:
+            y = baseline - font.metrics("ascent")
+            self.display_list.append((x, y, word, font))
+        max_descent = max([font.metrics("descent") for _, _, font in self.line])
+        self.cursor_y = baseline + 1.25 * max_descent
+        self.cursor_x = HSTEP
+        self.line = []
 
