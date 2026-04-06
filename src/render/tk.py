@@ -39,22 +39,33 @@ class tkBrowser:
             height=HEIGHT
         )
         self.canvas.pack()
-        self.window.update()
-        print(tkinter.TkVersion)
-        print(self.window.tk.call("info", "patchlevel"))
+        # print(tkinter.TkVersion)
+        # print(self.window.tk.call("info", "patchlevel"))
+        # self.window.tk.call("lappend", "fontpath", "/usr/share/fonts/wenquanyi/wqy-microhei")
         families = tkfont.families()
-        cjk = [f for f in families if any(k in f for k in ["WenQuanYi", "Noto", "CJK", "Hei", "Song"])]
+        cjk = [f for f in families if any(k in f for k in ["WenQuanYi", "lxgw", "LXGW", "cjk", "CJK", "Hei", "Song"])]
         print(cjk)
+
+        bi_times = tkfont.Font(
+            family="Adobe Times",
+            size=16,
+            weight="bold",
+            slant="italic"
+        )
         self.font = tkfont.Font(family="WenQuanYi Micro Hei", size=16)
+        self.font = bi_times
         self.scroll = 0
         self.window.bind_all("<Down>", self.scrolldown)
-        self.window.bind_all("<KeyPress-Down>", self.scrolldown)
-        self.window.bind_all("<Key-Down>", self.scrolldown)
+        self.window.bind_all("<Up>", self.scrollup)
         print(self.font.actual())
 
+    def scrollup(self, e):
+        self.scroll -= SCROLL_STEP
+        if self.scroll < 0:
+            self.scroll = 0
+        self.draw()
     def scrolldown(self, e):
         self.scroll += SCROLL_STEP
-        print(self.scroll)
         self.draw()
 
     def load(self, url:str):
@@ -64,11 +75,13 @@ class tkBrowser:
         text = lex(body)
         self.display_list = layout(text)
         self.draw()
+        self.window.mainloop()
+
 
     def draw(self):
         self.canvas.delete("all")
         for x, y, c in self.display_list:
             if y > self.scroll + HEIGHT: continue
             if y + VSTEP < self.scroll: continue
-            self.canvas.create_text(x, y - self.scroll, text=c)
+            self.canvas.create_text(x, y - self.scroll, text=c, font=self.font)
 

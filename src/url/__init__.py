@@ -24,8 +24,7 @@ class URL:
             proto=socket.IPPROTO_TCP
         )
         if self.scheme == "https":
-            import certifi
-            ctx = ssl.create_default_context(cafile=certifi.where())
+            ctx = ssl.create_default_context()
             s = ctx.wrap_socket(s, server_hostname=self.host)
         s.connect((self.host, self.port))
 
