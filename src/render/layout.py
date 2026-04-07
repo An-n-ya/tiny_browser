@@ -1,5 +1,5 @@
 import tkinter
-from render import Text
+from parser.html import Text
 from render import WIDTH, HSTEP, VSTEP
 from url import URL
 from tkinter import font as tkfont

@@ -1,7 +1,7 @@
 from os import WEXITED
 import tkinter
-from render import Text
-from render import Tag
+from parser.html import Text
+from parser.html import Element
 from render.layout import Layout
 from url import URL
 from tkinter import font as tkfont
@@ -19,7 +19,7 @@ def lex(body: str) -> list:
             buffer = ""
         elif c == ">":
             in_tag = False
-            if buffer: out.append(Tag(buffer))
+            if buffer: out.append(Element(buffer))
             buffer = ""
         else:
             buffer += c

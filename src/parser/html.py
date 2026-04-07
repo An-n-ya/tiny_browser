@@ -1,0 +1,99 @@
+type Node = Text | Element 
+type NullableNode = Node | None
+
+
+class Text:
+    def __init__(self, text: str, parent: NullableNode) -> None:
+        self.text = text
+        self.children = []
+        self.parent = parent
+    def __repr__(self) -> str:
+        return repr(self.text)
+
+class Element:
+    def __init__(self, tag: str, attributes: dict[str, str], parent: NullableNode) -> None:
+        self.tag = tag
+        self.children = []
+        self.attributes = attributes
+        self.parent = parent
+    def __repr__(self) -> str:
+        return "<" + self.tag + ">"
+
+def serialize_tree(node: Node, indent=0) -> str:
+    ret = " " * indent + repr(node) + '\n'
+    for child in node.children:
+        ret += serialize_tree(child, indent+2)
+    return ret
+
+class HTMLParser:
+    SELF_CLOSING_TAGS = [
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    ]
+    def __init__(self, body: str) -> None:
+        self.body = body
+        self.unfinished:list[Node] = []
+
+    def parse(self):
+        text = ""
+        in_tag = False
+        for c in self.body:
+            if c == "<":
+                in_tag = True
+                if text: self.add_text(text)
+                text = ""
+            elif c == ">":
+                in_tag = False
+                if text: self.add_tag(text)
+                text = ""
+            else:
+                text += c
+        if not in_tag and text:
+            self.add_text(text)
+        return self.finish()
+
+    def get_attributes(self, text: str) -> tuple[str, dict[str, str]]:
+        parts = text.split()
+        tag = parts[0].casefold()
+        attributes = {}
+        for attrpair in parts[1:]:
+            if "=" in attrpair:
+                key, value = attrpair.split("=", 1)
+                if len(value) > 2 and value[0] in ["'", "\""]:
+                    value = value[1:-1]
+                attributes[key.casefold()] = value
+            else:
+                attributes[attrpair.casefold()] = ""
+        return tag, attributes
+
+    def add_text(self, text: str):
+        if text.isspace(): return
+        parent = self.unfinished[-1]
+        node = Text(text, parent)
+        parent.children.append(node)
+
+    def add_tag(self, tag: str):
+        tag, attributes = self.get_attributes(tag)
+        if tag.startswith("!"): return
+        if tag.startswith("/"):
+            if len(self.unfinished) == 1: return
+            node = self.unfinished.pop()
+            parent = self.unfinished[-1]
+            parent.children.append(node)
+        elif tag in self.SELF_CLOSING_TAGS:
+            parent = self.unfinished[-1]
+            node = Element(tag, attributes, parent)
+            parent.children.append(node)
+        else:
+            parent = self.unfinished[-1] if self.unfinished else None
+            node = Element(tag, attributes, parent)
+            self.unfinished.append(node)
+
+    def finish(self) -> Node:
+        while len(self.unfinished) > 1:
+            node = self.unfinished.pop()
+            parent = self.unfinished[-1]
+            parent.children.append(node)
+        return self.unfinished.pop()
+
+
