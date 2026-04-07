@@ -2,7 +2,8 @@ from os import WEXITED
 import tkinter
 from parser.html import HTMLParser, Text
 from parser.html import Element
-from render.layout import Layout
+from render.draw import DrawCommand
+from render.layout import BlockLayout, DocumentLayout, paint_tree
 from url import URL
 from tkinter import font as tkfont
 from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
@@ -30,23 +31,29 @@ class tkBrowser:
         if self.scroll < 0:
             self.scroll = 0
         self.draw()
+
     def scrolldown(self, e):
-        self.scroll += SCROLL_STEP
+        max_y = max(self.document.height + 2 * VSTEP - HEIGHT, 0)
+        self.scroll = min(self.scroll + SCROLL_STEP, max_y)
         self.draw()
 
     def load(self, url:str):
         body = URL(url).request()
         self.nodes = HTMLParser(body).parse()
-        self.display_list = Layout(self.nodes).display_list
+        self.document = DocumentLayout(self.nodes)
+        self.document.layout()
+        layout_s = self.document.serialize()
+        print(layout_s)
+        self.display_list: list[DrawCommand] = []
+        paint_tree(self.document, self.display_list)
         self.draw()
         self.window.mainloop()
 
 
     def draw(self):
         self.canvas.delete("all")
-        for x, y, c, font in self.display_list:
-            if y > self.scroll + HEIGHT: continue
-            vertical_step = font.metrics("linespace") * 1.25
-            if y + vertical_step < self.scroll: continue
-            self.canvas.create_text(x, y - self.scroll, text=c, font=font, anchor="nw")
+        for cmd in self.display_list:
+            if cmd.top > self.scroll + HEIGHT: continue
+            if cmd.bottom < self.scroll: continue
+            cmd.execute(self.scroll, self.canvas)
 
