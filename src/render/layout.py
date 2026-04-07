@@ -28,6 +28,7 @@ BLOCK_ELEMENTS = [
 "figcaption", "main", "div", "table", "form", "fieldset",
 "legend", "details", "summary"
 ]
+NON_DISPLAY_TAG = {"head", "script", "style", "title", "link"}
 
 def paint_tree(layout_object:Layout, display_list:list[DrawCommand]):
     display_list.extend(layout_object.paint())
@@ -134,6 +135,8 @@ class BlockLayout:
         previous = None
         for child in self.node.children:
             #NOTE: child here is html node
+            if isinstance(child, Element) and child.tag in NON_DISPLAY_TAG:
+                continue
             next = BlockLayout(child, self, previous)
             self.children.append(next)
             previous = next
