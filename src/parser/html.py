@@ -1,7 +1,7 @@
 from io import open_code
 
 
-type Node = Text | Element 
+type Node = Text | Element
 type NullableNode = Node | None
 
 

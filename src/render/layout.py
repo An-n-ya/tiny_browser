@@ -1,5 +1,5 @@
 import tkinter
-from parser.html import Element, Text, Node
+from parser.html import Element, NullableNode, Text, Node
 from render import HEIGHT, WIDTH, HSTEP, VSTEP
 from render.draw import DrawCommand, DrawRect, DrawText
 from url import URL
@@ -29,11 +29,12 @@ BLOCK_ELEMENTS = [
 "legend", "details", "summary"
 ]
 NON_DISPLAY_TAG = {"head", "script", "style", "title", "link"}
+Text_LIKE_TAG = {"i", "b", "big", "small"}
 
-def paint_tree(layout_object:Layout, display_list:list[DrawCommand]):
-    display_list.extend(layout_object.paint())
+def paint_tree(layout_object:Layout, draw_cmds:list[DrawCommand]):
+    draw_cmds.extend(layout_object.paint())
     for child in layout_object.children:
-        paint_tree(child, display_list)
+        paint_tree(child, draw_cmds)
 
 
 class DocumentLayout:
@@ -64,23 +65,30 @@ class DocumentLayout:
         self.display_list = child.display_list
 
 class BlockLayout:
-    def __init__(self, node: Node, parent: Layout, previous: NullableLayout) -> None:
+    def __init__(self, node: NullableNode, parent: Layout, previous: NullableLayout) -> None:
         self.node = node
         self.parent = parent
         self.previous = previous
+        self.is_anonymous = True if node is None else False
         self.children: list[BlockLayout] = []
         self.display_list = []
         self.x, self.y = -1, -1
         self.width, self.height = -1, -1
 
     def __repr__(self) -> str:
-        node_tag = "Text" if isinstance(self.node, Text) else self.node.tag
+        node_tag = ""
+        if isinstance(self.node, Text):
+            node_tag = "Text"
+        elif isinstance(self.node, Element):
+            node_tag = self.node.tag
+        else:
+            node_tag = "Anonymous"
         return self.layout_mode() + "[" + node_tag + "|" + self.size_str() + "]"
 
     def size_str(self) -> str:
-        assert self.x > 0
-        assert self.y > 0
-        assert self.width > 0
+        # assert self.x > 0
+        # assert self.y > 0
+        # assert self.width > 0
         return str(self.x) + "," + str(self.y) + "," + str(self.width) + "," + str(self.height)
 
 
@@ -92,7 +100,7 @@ class BlockLayout:
 
     def paint(self) -> list[DrawCommand]:
         cmds: list[DrawCommand] = []
-        if self.layout_mode() == "inline":
+        if self.layout_mode() == "inline" or self.is_anonymous:
             for x, y, word, font in self.display_list:
                 cmds.append(DrawText(x, y, word, font))
 
@@ -113,7 +121,7 @@ class BlockLayout:
         assert self.width > 0
 
         mode = self.layout_mode()
-        if mode == "block":
+        if mode == "block" and not self.is_anonymous:
             self.layout_intermediate()
             for child in self.children:
                 child.layout()
@@ -123,27 +131,64 @@ class BlockLayout:
             self.style = "roman"
             self.size = 16
             self.line = []
-            self.recurse(self.node)
+            if self.is_anonymous:
+                for child in self.children:
+                    assert child.node is not None
+                    child.x, child.y = self.cursor_x, self.cursor_y
+                    self.recurse(child.node)
+                    child.width = self.width
+                    child.height = self.cursor_y
+            else:
+                assert self.node is not None
+                self.recurse(self.node)
             self.flush()
             self.height = self.cursor_y
 
-        if mode == "block":
+        if mode == "block" and not self.is_anonymous:
             self.height = sum([child.height for child in self.children])
 
 
     def layout_intermediate(self):
         previous = None
+        text_like_node: list[BlockLayout] = []
+        if self.node is None: return;
+        def handle_text_node():
+            nonlocal text_like_node, previous
+            if len(text_like_node) == 1:
+                self.children.append(text_like_node[0])
+                text_like_node = []
+            elif len(text_like_node) > 1:
+                # create anonymous block box
+                anonymous = BlockLayout(None, self, previous)
+                anonymous.children.extend(text_like_node)
+
+                text_like_node = []
+                self.children.append(anonymous)
+                previous = anonymous
+
         for child in self.node.children:
             #NOTE: child here is html node
             if isinstance(child, Element) and child.tag in NON_DISPLAY_TAG:
                 continue
-            next = BlockLayout(child, self, previous)
-            self.children.append(next)
-            previous = next
+            if isinstance(child, Text)\
+                or isinstance(child, Element) and child.tag in Text_LIKE_TAG:
+                next = BlockLayout(child, self, previous)
+                text_like_node.append(next)
+            else:
+                handle_text_node()
+                next = BlockLayout(child, self, previous)
+                self.children.append(next)
+                previous = next
+        if len(text_like_node) > 0:
+            handle_text_node()
+
 
     def layout_mode(self) -> str:
         if isinstance(self.node, Text):
             return "inline"
+        if self.node is None:
+            # Anonymous
+            return "block"
         elif self.node.tag in BLOCK_ELEMENTS:
             return "block"
         elif any([child.tag in BLOCK_ELEMENTS\
