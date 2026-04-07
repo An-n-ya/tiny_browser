@@ -1,32 +1,11 @@
 from os import WEXITED
 import tkinter
-from parser.html import Text
+from parser.html import HTMLParser, Text
 from parser.html import Element
 from render.layout import Layout
 from url import URL
 from tkinter import font as tkfont
 from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
-
-def lex(body: str) -> list:
-    out = []
-    buffer = ""
-    text = ""
-    in_tag = False
-    for c in body:
-        if c == "<":
-            in_tag = True
-            if buffer: out.append(Text(buffer))
-            buffer = ""
-        elif c == ">":
-            in_tag = False
-            if buffer: out.append(Element(buffer))
-            buffer = ""
-        else:
-            buffer += c
-    if not in_tag and buffer:
-        out.append(Text(buffer))
-    return out
-
 
 
 class tkBrowser:
@@ -57,8 +36,8 @@ class tkBrowser:
 
     def load(self, url:str):
         body = URL(url).request()
-        tokens = lex(body)
-        self.display_list = Layout(tokens).display_list
+        self.nodes = HTMLParser(body).parse()
+        self.display_list = Layout(self.nodes).display_list
         self.draw()
         self.window.mainloop()
 

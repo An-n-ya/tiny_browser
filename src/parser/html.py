@@ -34,7 +34,7 @@ class HTMLParser:
         self.body = body
         self.unfinished:list[Node] = []
 
-    def parse(self):
+    def parse(self) -> Node:
         text = ""
         in_tag = False
         for c in self.body:
