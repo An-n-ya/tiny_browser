@@ -1,5 +1,6 @@
 from os import WEXITED
 import tkinter
+from parser.css import CSSParser
 from parser.html import HTMLParser, Text
 from parser.html import Element
 from parser.html import style
@@ -9,6 +10,7 @@ from url import URL
 from tkinter import font as tkfont
 from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
 
+DEFAULT_STYLE_SHEET = CSSParser(open("browser.css").read()).parse()
 
 class tkBrowser:
     def __init__(self) -> None:
@@ -41,7 +43,7 @@ class tkBrowser:
     def load(self, url:str):
         body = URL(url).request()
         self.nodes = HTMLParser(body).parse()
-        style(self.nodes)
+        style(self.nodes, DEFAULT_STYLE_SHEET)
         self.document = DocumentLayout(self.nodes)
         self.document.layout()
         layout_s = self.document.serialize()

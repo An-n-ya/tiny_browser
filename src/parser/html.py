@@ -1,4 +1,5 @@
 from parser.html_nodes import Node, Element, Text
+from parser.css import Rule
 
 
 
@@ -8,8 +9,12 @@ def serialize_tree(node: Node, indent=0) -> str:
         ret += serialize_tree(child, indent+2)
     return ret
 
-def style(node: Node):
+def style(node: Node, rules: list[Rule]):
     if isinstance(node, Element): 
+        for selector, body in rules:
+            if not selector.matches(node): continue
+            for property, value in body.items():
+                node.style[property] = value
         if "style" in node.attributes:
             from parser.css import CSSParser
             pairs = CSSParser(node.attributes["style"]).body()
@@ -17,7 +22,7 @@ def style(node: Node):
             for property, value in pairs.items():
                 node.style[property] = value
         for child in node.children:
-            style(child)
+            style(child, rules)
 
 class HTMLParser:
     SELF_CLOSING_TAGS = [

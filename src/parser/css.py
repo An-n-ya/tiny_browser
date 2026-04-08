@@ -1,6 +1,7 @@
 from parser.html_nodes import Element, Node
 
 type Selector = TagSelector | DescendantSelector
+type Rule = tuple[Selector, dict[str, str]]
 
 class CSSParser:
     def __init__(self, s: str) -> None:
@@ -72,7 +73,7 @@ class CSSParser:
             self.whitespace()
         return out
 
-    def parse(self) -> list[tuple[Selector, dict[str, str]]]:
+    def parse(self) -> list[Rule]:
         rules = []
         while self.i < len(self.s):
             try:
