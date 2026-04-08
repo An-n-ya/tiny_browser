@@ -2,6 +2,13 @@ from parser.html_nodes import Element, Node
 
 type Selector = TagSelector | DescendantSelector
 
+INHERITED_PROPERTIES = {
+    "font-size": "20px",
+    "font-style": "normal",
+    "font-weight": "normal",
+    "color": "black"
+}
+
 class Rule:
     def __init__(self, selector: Selector, body: dict[str, str]) -> None:
         self.selector = selector
@@ -19,7 +26,7 @@ class CSSParser:
     def word(self) -> str:
         start = self.i
         while self.i < len(self.s):
-            if self.s[self.i].isalnum() or self.s[self.i] in "#-.&":
+            if self.s[self.i].isalnum() or self.s[self.i] in "#-.%":
                 self.i += 1
             else:
                 break

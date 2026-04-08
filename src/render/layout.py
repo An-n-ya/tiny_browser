@@ -136,9 +136,6 @@ class BlockLayout:
                 child.layout()
         else:
             self.cursor_x, self.cursor_y = 0, 0
-            self.weight = "normal"
-            self.style = "roman"
-            self.size = 16
             self.line = []
             if self.is_anonymous:
                 for child in self.children:
@@ -209,42 +206,31 @@ class BlockLayout:
             return "block"
 
     def open_tag(self, tag):
-        if tag == 'i':
-            self.style = "italic"
-        elif tag == "b":
-            self.weight = "bold"
-        elif tag == "small":
-            self.size -= 2
-        elif tag == "big":
-            self.size += 4
-        elif tag == "br":
+        if tag == "br":
             self.flush()
         elif tag == "/p":
             self.flush()
             self.cursor_y += VSTEP
 
-    def close_tag(self, tag):
-        if tag == 'i':
-            self.style = "roman"
-        elif tag == "b":
-            self.weight = "normal"
-        elif tag == "small":
-            self.size += 2
-        elif tag == "big":
-            self.size -= 4
+    def close_tag(self, _):
+        pass
 
-    def recurse(self, tree: Node):
-        if isinstance(tree, Text):
-            for word in tree.text.split():
-                self.word(word)
+    def recurse(self, node: Node):
+        if isinstance(node, Text):
+            for word in node.text.split():
+                self.word(node, word)
         else:
-            self.open_tag(tree.tag)
-            for child in tree.children:
+            self.open_tag(node.tag)
+            for child in node.children:
                 self.recurse(child)
-            self.close_tag(tree.tag)
+            self.close_tag(node.tag)
 
-    def word(self, word: str):
-        font = get_font(self.size, self.weight, self.style)
+    def word(self, node: Node, word: str):
+        weight = node.style["font-weight"]
+        style = node.style["font-style"]
+        if style == "normal": style = "roman"
+        size = int(float(node.style["font-size"][:-2]) * 0.75)
+        font = get_font(size, weight, style)
         w = font.measure(word)
         if self.cursor_x + w > self.width:
             self.flush()

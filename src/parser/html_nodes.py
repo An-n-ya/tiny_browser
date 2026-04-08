@@ -11,6 +11,8 @@ class Text:
         self.style = {}
     def __repr__(self) -> str:
         return repr(self.text)
+    def name(self) -> str:
+        return "text"
 
 class Element:
     def __init__(self, tag: str, attributes: dict[str, str], parent: NullableNode) -> None:
@@ -21,3 +23,5 @@ class Element:
         self.style = {}
     def __repr__(self) -> str:
         return "<" + self.tag + ">"
+    def name(self) -> str:
+        return self.__repr__()
