@@ -5,8 +5,10 @@ from pathlib import Path
 
 
 STYLE_SCRIPT="""
-    display: block;
-    background-color: cyan;
+    div {
+        display: block;
+        background-color: cyan;
+    }
 """
 MALFORMED_STYLE_SCRIPT="""
     display: block,,,;
@@ -15,7 +17,10 @@ MALFORMED_STYLE_SCRIPT="""
 
 def test_css_parser():
     parser = CSSParser(STYLE_SCRIPT)
-    pairs = parser.body()
+    rules = parser.parse()
+    assert len(rules) == 1
+    (sel, pairs) = rules[0]
+    assert f"{sel}" == "div"
     assert "display" in pairs.keys()
     assert "background-color" in pairs.keys()
     assert pairs["display"] == "block"
