@@ -35,9 +35,25 @@ class CSSParser:
         pairs = {}
         self.whitespace()
         while self.i < len(self.s):
-            prop, val = self.pair()
-            pairs[prop] = val
-            self.whitespace()
-            self.literal(";")
-            self.whitespace()
+            try:
+                prop, val = self.pair()
+                pairs[prop] = val
+                self.whitespace()
+                self.literal(";")
+                self.whitespace()
+            except Exception:
+                why = self.ignore_until([";"])
+                if why == ";":
+                    self.literal(";")
+                    self.whitespace()
+                else:
+                    break
         return pairs
+
+    def ignore_until(self, chars: list[str]) -> None | str:
+        while self.i < len(self.s):
+            if self.s[self.i] in chars:
+                return self.s[self.i]
+            else:
+                self.i += 1
+        return None
