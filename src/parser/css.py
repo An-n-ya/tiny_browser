@@ -1,3 +1,7 @@
+from parser.html_nodes import Element, Node
+
+type Selector = TagSelector | DescendantSelector
+
 class CSSParser:
     def __init__(self, s: str) -> None:
         self.s:str = s
@@ -34,7 +38,7 @@ class CSSParser:
     def body(self) -> dict[str, str]:
         pairs = {}
         self.whitespace()
-        while self.i < len(self.s):
+        while self.i < len(self.s) and self.s[self.i] != "}":
             try:
                 prop, val = self.pair()
                 pairs[prop] = val
@@ -42,7 +46,7 @@ class CSSParser:
                 self.literal(";")
                 self.whitespace()
             except Exception:
-                why = self.ignore_until([";"])
+                why = self.ignore_until([";", "}"])
                 if why == ";":
                     self.literal(";")
                     self.whitespace()
@@ -57,4 +61,61 @@ class CSSParser:
             else:
                 self.i += 1
         return None
+
+    def selector(self) -> Selector:
+        out = TagSelector(self.word().casefold())
+        self.whitespace()
+        while self.i < len(self.s) and self.s[self.i] != "{":
+            tag = self.word().casefold()
+            descendant = TagSelector(tag)
+            out = DescendantSelector(out, descendant)
+            self.whitespace()
+        return out
+
+    def parse(self) -> list[tuple[Selector, dict[str, str]]]:
+        rules = []
+        while self.i < len(self.s):
+            try:
+                self.whitespace()
+                selector = self.selector()
+                self.literal("{")
+                self.whitespace()
+                body = self.body()
+                self.literal("}")
+                rules.append((selector, body))
+            except Exception:
+                why = self.ignore_until(["}"])
+                if why == "}":
+                    self.literal("}")
+                    self.whitespace()
+                else:
+                    break
+        return rules
+
+
+class TagSelector:
+    def __init__(self, tag: str) -> None:
+        self.tag = tag
+
+    def __repr__(self) -> str:
+        return self.tag
+
+    def matches(self, node: Node) -> bool:
+        return isinstance(node, Element) and self.tag == node.tag
+
+class DescendantSelector:
+    def __init__(self, ancestor: Selector, descendant: TagSelector) -> None:
+        self.ancestor = ancestor
+        self.descendant = descendant
+
+    def __repr__(self) -> str:
+        return f"{self.ancestor} {self.descendant}"
+
+    def matches(self, node: Node) -> bool:
+        if not self.descendant.matches(node): return False
+        while node.parent:
+            if self.ancestor.matches(node.parent): return True
+            node = node.parent
+        return False
+
 

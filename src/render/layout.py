@@ -1,5 +1,5 @@
 import tkinter
-from parser.html import Element, NullableNode, Text, Node
+from parser.html_nodes import Element, NullableNode, Text, Node
 from render import HEIGHT, WIDTH, HSTEP, VSTEP
 from render.draw import DrawCommand, DrawRect, DrawText
 from url import URL

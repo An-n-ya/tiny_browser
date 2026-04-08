@@ -1,28 +1,6 @@
-from parser.css import CSSParser
+from parser.html_nodes import Node, Element, Text
 
 
-type Node = Text | Element
-type NullableNode = Node | None
-
-
-class Text:
-    def __init__(self, text: str, parent: NullableNode) -> None:
-        self.text = text
-        self.children = []
-        self.parent = parent
-        self.style = {}
-    def __repr__(self) -> str:
-        return repr(self.text)
-
-class Element:
-    def __init__(self, tag: str, attributes: dict[str, str], parent: NullableNode) -> None:
-        self.tag = tag
-        self.children = []
-        self.attributes = attributes
-        self.parent = parent
-        self.style = {}
-    def __repr__(self) -> str:
-        return "<" + self.tag + ">"
 
 def serialize_tree(node: Node, indent=0) -> str:
     ret = " " * indent + repr(node) + '\n'
@@ -33,6 +11,7 @@ def serialize_tree(node: Node, indent=0) -> str:
 def style(node: Node):
     if isinstance(node, Element): 
         if "style" in node.attributes:
+            from parser.css import CSSParser
             pairs = CSSParser(node.attributes["style"]).body()
             print("style ", node.tag, "  pairs:", pairs)
             for property, value in pairs.items():
