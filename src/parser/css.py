@@ -1,7 +1,11 @@
 from parser.html_nodes import Element, Node
 
 type Selector = TagSelector | DescendantSelector
-type Rule = tuple[Selector, dict[str, str]]
+
+class Rule:
+    def __init__(self, selector: Selector, body: dict[str, str]) -> None:
+        self.selector = selector
+        self.body = body
 
 class CSSParser:
     def __init__(self, s: str) -> None:
@@ -74,7 +78,7 @@ class CSSParser:
         return out
 
     def parse(self) -> list[Rule]:
-        rules = []
+        rules:list[Rule] = []
         while self.i < len(self.s):
             try:
                 self.whitespace()
@@ -83,7 +87,7 @@ class CSSParser:
                 self.whitespace()
                 body = self.body()
                 self.literal("}")
-                rules.append((selector, body))
+                rules.append(Rule(selector, body))
             except Exception:
                 why = self.ignore_until(["}"])
                 if why == "}":
@@ -94,9 +98,11 @@ class CSSParser:
         return rules
 
 
+
 class TagSelector:
     def __init__(self, tag: str) -> None:
         self.tag = tag
+        self.priority = 1
 
     def __repr__(self) -> str:
         return self.tag
@@ -108,6 +114,7 @@ class DescendantSelector:
     def __init__(self, ancestor: Selector, descendant: TagSelector) -> None:
         self.ancestor = ancestor
         self.descendant = descendant
+        self.priority = ancestor.priority + descendant.priority
 
     def __repr__(self) -> str:
         return f"{self.ancestor} {self.descendant}"

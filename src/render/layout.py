@@ -56,12 +56,12 @@ class DocumentLayout:
         return ret
 
     def layout(self):
-        self.x, self.y = HSTEP, VSTEP 
-        self.width = WIDTH - 2 * HSTEP
+        self.x, self.y = 0, 0 
+        self.width = WIDTH
         child = BlockLayout(self.node, self, None)
         self.children.append(child)
         child.layout()
-        self.height = child.height
+        self.height = HEIGHT
         self.display_list = child.display_list
 
 class BlockLayout:
@@ -86,9 +86,9 @@ class BlockLayout:
         return self.layout_mode() + "[" + node_tag + "|" + self.size_str() + "]"
 
     def size_str(self) -> str:
-        # assert self.x > 0
-        # assert self.y > 0
-        # assert self.width > 0
+        assert self.x >= 0
+        assert self.y >= 0
+        assert self.width >= 0
         return str(self.x) + "," + str(self.y) + "," + str(self.width) + "," + str(self.height)
 
 
@@ -125,9 +125,9 @@ class BlockLayout:
             self.y = self.previous.y + self.previous.height
         else:
             self.y = self.parent.y
-        assert self.x > 0
-        assert self.y > 0
-        assert self.width > 0
+        assert self.x >= 0
+        assert self.y >= 0
+        assert self.width >= 0
 
         mode = self.layout_mode()
         if mode == "block" and not self.is_anonymous:

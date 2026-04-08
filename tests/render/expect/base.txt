@@ -1,7 +1,7 @@
 Document
-  block[html|16,16,768,32.5]
-    block[body|16,16,768,32.5]
-      block[h1|16,16,768,16.25]
-        inline[Text|16,16,768,16.25]
-      block[p|16,32.25,768,16.25]
-        inline[Text|16,32.25,768,16.25]
+  block[html|0,0,800,32.5]
+    block[body|0,0,800,32.5]
+      block[h1|0,0,800,16.25]
+        inline[Text|0,0,800,16.25]
+      block[p|0,16.25,800,16.25]
+        inline[Text|0,16.25,800,16.25]

@@ -1,6 +1,5 @@
 from parser.css import CSSParser
 
-import pytest
 from pathlib import Path
 
 
@@ -19,7 +18,7 @@ def test_css_parser():
     parser = CSSParser(STYLE_SCRIPT)
     rules = parser.parse()
     assert len(rules) == 1
-    (sel, pairs) = rules[0]
+    sel, pairs = rules[0].selector, rules[0].body
     assert f"{sel}" == "body article div"
     assert "display" in pairs.keys()
     assert "background-color" in pairs.keys()

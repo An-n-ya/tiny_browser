@@ -11,9 +11,9 @@ def serialize_tree(node: Node, indent=0) -> str:
 
 def style(node: Node, rules: list[Rule]):
     if isinstance(node, Element): 
-        for selector, body in rules:
-            if not selector.matches(node): continue
-            for property, value in body.items():
+        for rule in rules:
+            if not rule.selector.matches(node): continue
+            for property, value in rule.body.items():
                 node.style[property] = value
         if "style" in node.attributes:
             from parser.css import CSSParser

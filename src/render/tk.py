@@ -43,7 +43,8 @@ class tkBrowser:
     def load(self, url:str):
         body = URL(url).request()
         self.nodes = HTMLParser(body).parse()
-        style(self.nodes, DEFAULT_STYLE_SHEET)
+        rules = DEFAULT_STYLE_SHEET.copy()
+        style(self.nodes, sorted(rules, key=lambda a: a.selector.priority))
         self.document = DocumentLayout(self.nodes)
         self.document.layout()
         layout_s = self.document.serialize()
