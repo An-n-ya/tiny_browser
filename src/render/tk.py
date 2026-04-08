@@ -1,6 +1,7 @@
 from os import WEXITED
 import tkinter
-from parser.css import CSSParser
+from parser.css import CSSParser, Rule
+from parser.html_nodes import Node
 from parser.html import HTMLParser, Text
 from parser.html import Element
 from parser.html import style
@@ -42,9 +43,13 @@ class tkBrowser:
         self.draw()
 
     def load(self, url:str):
-        body = URL(url).request()
+        url_handle = URL(url)
+        body = url_handle.request()
         self.nodes = HTMLParser(body).parse()
-        rules = DEFAULT_STYLE_SHEET.copy()
+        rules: list[Rule] = DEFAULT_STYLE_SHEET.copy()
+        #FIXME: user style should have higher priority
+        self.resolve_style_links(url_handle, rules)
+
         style(self.nodes, sorted(rules, key=lambda a: a.selector.priority))
         self.document = DocumentLayout(self.nodes)
         self.document.layout()
@@ -54,6 +59,28 @@ class tkBrowser:
         paint_tree(self.document, self.display_list)
         self.draw()
         self.window.mainloop()
+
+    def resolve_style_links(self, url: URL, rules: list[Rule]) -> None:
+        def tree_to_list(node: Node, l: list):
+            l.append(node)
+            for child in node.children:
+                tree_to_list(child, l)
+            return l
+        links = [node.attributes["href"] 
+            for node in tree_to_list(self.nodes, [])
+            if isinstance(node, Element)
+            and node.tag == "link"
+            and node.attributes.get("rel") == "stylesheet"
+            and "href" in node.attributes
+        ]
+        for link in links:
+            style_url = url.resolve(link)
+            try:
+                body = style_url.request()
+            except:
+                continue
+            rules.extend(CSSParser(body).parse())
+
 
 
     def draw(self):

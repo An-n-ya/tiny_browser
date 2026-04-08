@@ -17,6 +17,16 @@ class URL:
             self.port = int(port)
         self.path = "/" + url
 
+    def resolve(self, url: str):
+        if "://" in url: return URL(url)
+        if not url.startswith("/"):
+            dir, _ = self.path.rsplit("/", 1)
+            url = dir + "/" + url
+        if url.startswith("//"):
+            return URL(self.scheme + ":" + url)
+        return URL(self.scheme + "://" + self.host + \
+            ":" + str(self.port) + url)
+
     def request(self) -> str:
         s = socket.socket(
             family=socket.AF_INET,
