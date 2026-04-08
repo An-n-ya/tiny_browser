@@ -2,6 +2,7 @@ from os import WEXITED
 import tkinter
 from parser.html import HTMLParser, Text
 from parser.html import Element
+from parser.html import style
 from render.draw import DrawCommand
 from render.layout import BlockLayout, DocumentLayout, paint_tree
 from url import URL
@@ -40,6 +41,7 @@ class tkBrowser:
     def load(self, url:str):
         body = URL(url).request()
         self.nodes = HTMLParser(body).parse()
+        style(self.nodes)
         self.document = DocumentLayout(self.nodes)
         self.document.layout()
         layout_s = self.document.serialize()

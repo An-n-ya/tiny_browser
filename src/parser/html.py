@@ -1,3 +1,6 @@
+from parser.css import CSSParser
+
+
 type Node = Text | Element
 type NullableNode = Node | None
 
@@ -7,6 +10,7 @@ class Text:
         self.text = text
         self.children = []
         self.parent = parent
+        self.style = {}
     def __repr__(self) -> str:
         return repr(self.text)
 
@@ -16,6 +20,7 @@ class Element:
         self.children = []
         self.attributes = attributes
         self.parent = parent
+        self.style = {}
     def __repr__(self) -> str:
         return "<" + self.tag + ">"
 
@@ -24,6 +29,16 @@ def serialize_tree(node: Node, indent=0) -> str:
     for child in node.children:
         ret += serialize_tree(child, indent+2)
     return ret
+
+def style(node: Node):
+    if isinstance(node, Element): 
+        if "style" in node.attributes:
+            pairs = CSSParser(node.attributes["style"]).body()
+            print("style ", node.tag, "  pairs:", pairs)
+            for property, value in pairs.items():
+                node.style[property] = value
+        for child in node.children:
+            style(child)
 
 class HTMLParser:
     SELF_CLOSING_TAGS = [
