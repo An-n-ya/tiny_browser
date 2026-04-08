@@ -1,6 +1,6 @@
 import tkinter
 from parser.html_nodes import Element, NullableNode, Text, Node
-from render import HEIGHT, WIDTH, HSTEP, VSTEP
+from render import HEIGHT, WIDTH
 from render.draw import DrawCommand, DrawRect, DrawText
 from url import URL
 from tkinter import font as tkfont

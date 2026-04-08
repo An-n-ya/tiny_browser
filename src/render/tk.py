@@ -1,12 +1,11 @@
-from os import WEXITED
 import tkinter
 from parser.css import CSSParser, Rule
 from parser.html_nodes import Node
-from parser.html import HTMLParser, Text
+from parser.html import HTMLParser 
 from parser.html import Element
 from parser.html import style
 from render.draw import DrawCommand
-from render.layout import BlockLayout, DocumentLayout, paint_tree
+from render.layout import DocumentLayout, paint_tree
 from url import URL
 from tkinter import font as tkfont
 from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
