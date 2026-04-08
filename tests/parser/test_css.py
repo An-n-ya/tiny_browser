@@ -1,0 +1,19 @@
+from parser.css import CSSParser
+
+import pytest
+from pathlib import Path
+
+
+STYLE_SCRIPT="""
+    display: block;
+    background-color: cyan;
+"""
+
+def test_css_parser():
+
+    parser = CSSParser(STYLE_SCRIPT)
+    pairs = parser.body()
+    assert "display" in pairs.keys()
+    assert "background-color" in pairs.keys()
+    assert pairs["display"] == "block"
+    assert pairs["background-color"] == "cyan"
