@@ -1,10 +1,7 @@
-<html>
-  <head>
-    <meta>
-    <meta>
-    <title>
-      'TEST PAGE'
-    <link>
-  <body>
-    <b>
-      'hello, this is a test, and this is a hoppering!'
+Document
+  block[html|16,16,768,32.5]
+    block[body|16,16,768,32.5]
+      block[h1|16,16,768,16.25]
+        inline[Text|16,16,768,16.25]
+      block[p|16,32.25,768,16.25]
+        inline[Text|16,32.25,768,16.25]
