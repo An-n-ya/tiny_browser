@@ -17,6 +17,7 @@ class tkBrowser:
         self.window = tkinter.Tk()
         self.canvas = tkinter.Canvas(
             self.window,
+            bg="white",
             width=WIDTH,
             height=HEIGHT
         )

@@ -4,11 +4,12 @@ from tkinter.font import Font
 type DrawCommand = DrawText | DrawRect
 
 class DrawText:
-    def __init__(self, x1: int, y1: int, text: str, font: Font) -> None:
+    def __init__(self, x1: int, y1: int, text: str, font: Font, color: str) -> None:
         self.top = y1
         self.left = x1
         self.text = text
         self.font = font
+        self.color = color
         self.bottom = y1 + font.metrics("linespace")
 
     def execute(self, scroll: int, canvas: Canvas):
@@ -16,6 +17,7 @@ class DrawText:
             self.left, self.top - scroll,
             text=self.text,
             font=self.font,
+            fill=self.color,
             anchor="nw"
         )
 
