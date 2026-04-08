@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 STYLE_SCRIPT="""
-    div {
+    body article div {
         display: block;
         background-color: cyan;
     }
@@ -20,7 +20,7 @@ def test_css_parser():
     rules = parser.parse()
     assert len(rules) == 1
     (sel, pairs) = rules[0]
-    assert f"{sel}" == "div"
+    assert f"{sel}" == "body article div"
     assert "display" in pairs.keys()
     assert "background-color" in pairs.keys()
     assert pairs["display"] == "block"
