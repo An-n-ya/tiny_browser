@@ -1,6 +1,3 @@
-from io import open_code
-
-
 type Node = Text | Element
 type NullableNode = Node | None
 
@@ -73,14 +70,14 @@ class HTMLParser:
                 attributes[attrpair.casefold()] = ""
         return tag, attributes
 
-    def add_text(self, text: str):
+    def add_text(self, text: str) -> None:
         if text.isspace(): return
         self.implicit_tags(None)
         parent = self.unfinished[-1]
         node = Text(text, parent)
         parent.children.append(node)
 
-    def add_tag(self, tag: str):
+    def add_tag(self, tag: str) -> None:
         tag, attributes = self.get_attributes(tag)
         if tag.startswith("!"): return
         self.implicit_tags(tag)
@@ -107,7 +104,7 @@ class HTMLParser:
             parent.children.append(node)
         return self.unfinished.pop()
 
-    def implicit_tags(self, tag: str | None):
+    def implicit_tags(self, tag: str | None) -> None:
         while True:
             open_tags = [node.tag for node in self.unfinished if isinstance(node, Element)]
             if open_tags == [] and tag != "html":
