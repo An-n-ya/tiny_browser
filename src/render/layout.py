@@ -17,7 +17,7 @@ def get_font(size, weight, style):
         FONTS[key] = (font, label)
     return FONTS[key][0]
 
-type Layout = BlockLayout | DocumentLayout
+type Layout = BlockLayout | DocumentLayout | LineLayout | TextLayout
 type NullableLayout = None | Layout
 
 BLOCK_ELEMENTS = [
@@ -41,7 +41,7 @@ class DocumentLayout:
     def __init__(self, node: Node) -> None:
         self.node = node
         self.parent = None
-        self.children: list[BlockLayout] = []
+        self.children: list[Layout] = []
 
     def __repr__(self) -> str:
         return "Document"
@@ -64,13 +64,59 @@ class DocumentLayout:
         self.height = HEIGHT
         self.display_list = child.display_list
 
+class LineLayout:
+    def __init__(self, node: NullableNode, parent: Layout, previous: NullableLayout) -> None:
+        self.children = []
+        self.node = node
+        self.parent = parent
+        self.previous = previous
+    def paint(self) -> list:
+        return []
+    def layout(self):
+        pass
+    def serialize(self, indent=0) -> str:
+        ret = " " * indent + repr(self) + '\n'
+        for child in self.children:
+            ret += child.serialize(indent+2)
+        return ret
+
+    def __repr__(self) -> str:
+        node_tag = ""
+        if isinstance(self.node, Text):
+            node_tag = "Text"
+        elif isinstance(self.node, Element):
+            node_tag = self.node.tag
+        else:
+            node_tag = "Anonymous"
+        return "LineLayout" + "[" + node_tag + "]"
+
+class TextLayout:
+    def __init__(self, node: Node, word: str, parent: Layout, previous: NullableLayout) -> None:
+        self.children = []
+        self.node = node
+        self.parent = parent
+        self.previous = previous
+        self.word = word
+    def paint(self) -> list:
+        return []
+    def layout(self):
+        pass
+    def serialize(self, indent=0) -> str:
+        ret = " " * indent + repr(self) + '\n'
+        for child in self.children:
+            ret += child.serialize(indent+2)
+        return ret
+
+    def __repr__(self) -> str:
+        return "TextLayout" + "[" + self.word + "]"
+
 class BlockLayout:
     def __init__(self, node: NullableNode, parent: Layout, previous: NullableLayout) -> None:
         self.node = node
         self.parent = parent
         self.previous = previous
         self.is_anonymous = True if node is None else False
-        self.children: list[BlockLayout] = []
+        self.children: list[Layout] = []
         self.display_list = []
         self.x, self.y = -1, -1
         self.width, self.height = -1, -1
@@ -135,10 +181,11 @@ class BlockLayout:
             for child in self.children:
                 child.layout()
         else:
-            self.cursor_x, self.cursor_y = 0, 0
+            self.cursor_x = 0
             self.line = []
             if self.is_anonymous:
                 for child in self.children:
+                    assert False, f"unimplement"
                     assert child.node is not None
                     child.x, child.y = self.cursor_x, self.cursor_y
                     self.recurse(child.node)
@@ -146,11 +193,10 @@ class BlockLayout:
                     child.height = self.cursor_y
             else:
                 assert self.node is not None
+                self.new_line()
                 self.recurse(self.node)
-            self.flush()
-            self.height = self.cursor_y
 
-        if mode == "block" and not self.is_anonymous:
+        if not self.is_anonymous:
             self.height = sum([child.height for child in self.children])
 
 
@@ -217,17 +263,18 @@ class BlockLayout:
                 self.recurse(child)
 
     def word(self, node: Node, word: str):
-        weight = node.style["font-weight"]
-        style = node.style["font-style"]
-        color = node.style["color"]
-        if style == "normal": style = "roman"
-        size = int(float(node.style["font-size"][:-2]) * 0.75)
-        font = get_font(size, weight, style)
-        w = font.measure(word)
+        line = self.children[-1]
+        previous_word = line.children[-1] if line.children else None
+        text = TextLayout(node, word, line, previous_word)
+        line.children.append(text)
         if self.cursor_x + w > self.width:
-            self.flush()
-        self.line.append((self.cursor_x, word, font, color))
-        self.cursor_x += w + font.measure(" ")
+            self.new_line()
+
+    def new_line(self):
+        self.cursor_x = 0
+        last_line = self.children[-1] if self.children else None
+        new_line = LineLayout(self.node, self, last_line)
+        self.children.append(new_line)
 
 
     def flush(self):
