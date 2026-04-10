@@ -63,7 +63,6 @@ class DocumentLayout:
         self.children.append(child)
         child.layout()
         self.height = HEIGHT
-        self.display_list = child.display_list
 
 class LineLayout:
     def __init__(self, node: NullableNode, parent: Layout, previous: NullableLayout) -> None:
@@ -161,9 +160,7 @@ class BlockLayout:
         self.node = node
         self.parent = parent
         self.previous = previous
-        self.is_anonymous = True if node is None else False
         self.children: list[Layout] = []
-        self.display_list = []
         self.x, self.y = -1, -1
         self.width, self.height = -1, -1
 
@@ -178,9 +175,9 @@ class BlockLayout:
         return self.layout_mode() + "[" + node_tag + "|" + self.size_str() + "]"
 
     def size_str(self) -> str:
-        # assert self.x >= 0
-        # assert self.y >= 0
-        # assert self.width >= 0
+        assert self.x >= 0
+        assert self.y >= 0
+        assert self.width >= 0
         return str(self.x) + "," + str(self.y) + "," + str(self.width) + "," + str(self.height)
 
 
@@ -192,10 +189,6 @@ class BlockLayout:
 
     def paint(self) -> list[DrawCommand]:
         cmds: list[DrawCommand] = []
-
-        if self.layout_mode() == "inline" or self.is_anonymous:
-            for x, y, word, font, color in self.display_list:
-                cmds.append(DrawText(x, y, word, font, color))
 
         if isinstance(self.node, Element) and self.node.tag == "pre":
             x2, y2 = self.x + self.width, self.y + self.height
@@ -217,31 +210,22 @@ class BlockLayout:
             self.y = self.previous.y + self.previous.height
         else:
             self.y = self.parent.y
-        # assert self.x >= 0
-        # assert self.y >= 0
-        # assert self.width >= 0
+        assert self.x >= 0
+        assert self.y >= 0
+        assert self.width >= 0
 
         if isinstance(self.node, Element) and self.node.tag == "br":
             print("[br]", self.previous)
 
         mode = self.layout_mode()
-        if mode == "block" and not self.is_anonymous:
+        if mode == "block":
             self.layout_intermediate()
         else:
             self.cursor_x = 0
             self.line = []
-            if self.is_anonymous:
-                for child in self.children:
-                    # assert child.node is not None
-                    if child.node is None: continue
-                    # child.x, child.y = self.cursor_x, self.cursor_y
-                    self.recurse(child.node)
-                    # child.width = self.width
-                    # child.height = self.cursor_y
-            else:
-                assert self.node is not None
-                self.new_line()
-                self.recurse(self.node)
+            assert self.node is not None
+            self.new_line()
+            self.recurse(self.node)
 
         for child in self.children:
             child.layout()
