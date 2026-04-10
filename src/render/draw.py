@@ -4,7 +4,7 @@ from tkinter.font import Font
 type DrawCommand = DrawText | DrawRect
 
 class DrawText:
-    def __init__(self, x1: int, y1: int, text: str, font: Font, color: str) -> None:
+    def __init__(self, x1: float, y1: float, text: str, font: Font, color: str) -> None:
         self.top = y1
         self.left = x1
         self.text = text
@@ -22,7 +22,7 @@ class DrawText:
         )
 
 class DrawRect:
-    def __init__(self, x1: int, y1: int, x2: int, y2: int, color: str) -> None:
+    def __init__(self, x1: float, y1: float, x2: float, y2: float, color: str) -> None:
         self.top = y1
         self.left = x1
         self.right = x2

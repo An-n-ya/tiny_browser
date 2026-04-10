@@ -1,7 +1,7 @@
 import tkinter
 from parser.css import CSSParser, Rule
 from parser.html_nodes import Node
-from parser.html import HTMLParser 
+from parser.html import HTMLParser, serialize_tree 
 from parser.html import Element
 from parser.html import style
 from render.draw import DrawCommand
