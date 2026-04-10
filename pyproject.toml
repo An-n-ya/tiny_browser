@@ -12,7 +12,13 @@ build-backend = "hatchling.build"
 
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/url", "src/render", "src/parser"]
+packages = [
+    "src/url",
+    "src/render",
+    "src/parser",
+    "src/browser",
+    "src/utils"
+]
 
 [dependency-groups]
 dev = [
