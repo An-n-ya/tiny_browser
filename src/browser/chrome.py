@@ -12,13 +12,26 @@ class Chrome:
         self.tabbar_top = 0
         self.tabbar_bottom = self.font_height + 2 * self.padding
 
+
+        self.urlbar_top = self.tabbar_bottom
+        self.urlbar_bottom = self.urlbar_top + self.font_height + 2 * self.padding
+
+        self.bottom = self.urlbar_bottom + 3
+
         plus_width = self.font.measure("+") + 2 * self.padding
+        back_width = self.font.measure("<") + 2 * self.padding
         self.newtab_rect: Rect = Rect(
             self.padding, self.padding,
             self.padding + plus_width, self.padding + self.font_height
         )
-
-        self.bottom = self.tabbar_bottom + 3
+        self.back_rect: Rect = Rect(
+            self.padding, self.urlbar_top + self.padding,
+            self.padding + back_width, self.urlbar_bottom - self.padding
+        )
+        self.address_rect: Rect = Rect(
+            self.back_rect.right + self.padding, self.urlbar_top + self.padding,
+            WIDTH - self.padding, self.urlbar_bottom - self.padding
+        )
     def click(self, x: float, y: float):
         if self.newtab_rect.containsPoint(x, y):
             self.browser.new_tab("https://browser.engineering/")
@@ -40,11 +53,24 @@ class Chrome:
     def paint(self) -> list[DrawCommand]:
         cmds = []
         cmds.append(DrawRect(Rect(0, 0, WIDTH, self.bottom), "white"))
-        cmds.append(DrawLine(0, self.bottom, WIDTH, self.bottom, "white", 1))
+        # cmds.append(DrawLine(0, self.bottom, WIDTH, self.bottom, "white", 1))
         cmds.append(DrawOutline(self.newtab_rect, "black", 1))
         cmds.append(DrawText(
             self.newtab_rect.left + self.padding,
             self.newtab_rect.top, "+", self.font, "black"
+        ))
+        cmds.append(DrawOutline(self.back_rect, "black", 1))
+        cmds.append(DrawText(
+            self.back_rect.left + self.padding,
+            self.back_rect.top, "<", self.font, "black"
+        ))
+        cmds.append(DrawOutline(self.address_rect, "black", 1))
+        assert self.browser.active_tab is not None
+        url = self.browser.active_tab.url.__repr__()
+        cmds.append(DrawText(
+            self.address_rect.left + self.padding,
+            self.address_rect.top,
+            url, self.font, "black"
         ))
         for i, tab in enumerate(self.browser.tabs):
             bounds = self.tab_rect(i)

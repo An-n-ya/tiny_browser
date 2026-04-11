@@ -17,6 +17,9 @@ class URL:
             self.port = int(port)
         self.path = "/" + url
 
+    def __repr__(self) -> str:
+        return self.scheme + "://" + self.host + self.path
+
     def resolve(self, url: str):
         if "://" in url: return URL(url)
         if not url.startswith("/"):

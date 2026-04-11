@@ -41,10 +41,10 @@ class Browser:
 
     def draw(self):
         self.canvas.delete("all")
-        for cmd in self.chrome.paint():
-            cmd.execute(0, self.canvas)
         assert self.active_tab is not None
         self.active_tab.draw(self.canvas, self.chrome.bottom)
+        for cmd in self.chrome.paint():
+            cmd.execute(0, self.canvas)
 
     def new_tab(self, url: str):
         new_tab = Tab(HEIGHT - self.chrome.bottom)
