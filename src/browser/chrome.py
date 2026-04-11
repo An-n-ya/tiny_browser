@@ -6,7 +6,7 @@ from browser.browser import Browser
 class Chrome:
     def __init__(self, browser: Browser) -> None:
         self.browser = browser
-        self.font = get_font(20, "normal", "roman")
+        self.font = get_font(16, "normal", "roman")
         self.font_height = self.font.metrics("linespace")
         self.padding = 5
         self.tabbar_top = 0
@@ -18,7 +18,7 @@ class Chrome:
             self.padding + plus_width, self.padding + self.font_height
         )
 
-        self.bottom = self.tabbar_bottom
+        self.bottom = self.tabbar_bottom + 3
     def click(self, x: float, y: float):
         if self.newtab_rect.containsPoint(x, y):
             self.browser.new_tab("https://browser.engineering/")
@@ -39,13 +39,13 @@ class Chrome:
 
     def paint(self) -> list[DrawCommand]:
         cmds = []
+        cmds.append(DrawRect(Rect(0, 0, WIDTH, self.bottom), "white"))
+        cmds.append(DrawLine(0, self.bottom, WIDTH, self.bottom, "white", 1))
         cmds.append(DrawOutline(self.newtab_rect, "black", 1))
         cmds.append(DrawText(
             self.newtab_rect.left + self.padding,
             self.newtab_rect.top, "+", self.font, "black"
         ))
-        cmds.append(DrawRect(Rect(0, 0, WIDTH, self.bottom), "white"))
-        cmds.append(DrawLine(0, self.bottom, WIDTH, self.bottom, "white", 1))
         for i, tab in enumerate(self.browser.tabs):
             bounds = self.tab_rect(i)
             cmds.append(DrawLine(bounds.left, 0, bounds.left, bounds.bottom, "black", 1))
