@@ -17,8 +17,14 @@ class Browser:
         self.window.bind_all("<Button-1>", self.click_handler)
         self.window.bind_all("<Down>", self.scrolldown_handler)
         self.window.bind_all("<Up>", self.scrollup_handler)
+        self.window.bind_all("<Key>", self.key_handler)
         from browser.chrome import Chrome
         self.chrome = Chrome(self)
+
+    def key_handler(self, e):
+        if len(e.char) == 0: return
+        self.chrome.keypress(e)
+        self.draw()
 
     def click_handler(self, e):
         assert self.active_tab is not None
