@@ -16,6 +16,7 @@ class Tab:
     def __init__(self, tab_height: float) -> None:
         self.tab_height = tab_height
         self.url = None
+        self.history = []
         families = tkfont.families()
         cjk = [f for f in families if any(k in f for k in ["WenQuanYi", "lxgw", "LXGW", "cjk", "CJK", "Hei", "Song"])]
         print(cjk)
@@ -50,6 +51,7 @@ class Tab:
 
     def load(self, url:URL):
         self.url = url
+        self.history.append(url)
         body = url.request()
         self.nodes = HTMLParser(body).parse()
         rules: list[Rule] = DEFAULT_STYLE_SHEET.copy()
@@ -63,6 +65,12 @@ class Tab:
         print(layout_s)
         self.draw_cmds: list[DrawCommand] = []
         paint_tree(self.document, self.draw_cmds)
+
+    def go_back(self):
+        if len(self.history) > 1:
+            self.history.pop()
+            back = self.history.pop()
+            self.load(back)
 
     def resolve_style_links(self, url: URL, rules: list[Rule]) -> None:
         links = [node.attributes["href"] 

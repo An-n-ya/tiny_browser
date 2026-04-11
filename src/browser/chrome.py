@@ -35,6 +35,8 @@ class Chrome:
     def click(self, x: float, y: float):
         if self.newtab_rect.containsPoint(x, y):
             self.browser.new_tab("https://browser.engineering/")
+        elif self.back_rect.containsPoint(x, y):
+            self.browser.active_tab.go_back()
         else:
             for i, tab in enumerate(self.browser.tabs):
                 if self.tab_rect(i).containsPoint(x, y):

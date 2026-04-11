@@ -52,3 +52,4 @@ class Browser:
         self.active_tab = new_tab
         self.tabs.append(new_tab)
         self.draw()
+
