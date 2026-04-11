@@ -1,5 +1,5 @@
 import tkinter
-from browser import Browser
+from browser.browser import Browser
 
 if __name__ == "__main__":
     import sys

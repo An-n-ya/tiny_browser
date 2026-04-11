@@ -1,4 +1,3 @@
-import tkinter
 from parser.css import CSSParser, Rule
 from parser.html_nodes import Node, Text
 from parser.html import HTMLParser, serialize_tree 
@@ -8,27 +7,28 @@ from render.draw import DrawCommand
 from render.layout import DocumentLayout, Layout, paint_tree
 from url import URL
 from tkinter import Canvas, font as tkfont
-from render import HEIGHT, WIDTH, SCROLL_STEP, VSTEP
+from render import SCROLL_STEP, VSTEP
 from utils import tree_to_list
 
 DEFAULT_STYLE_SHEET = CSSParser(open("browser.css").read()).parse()
 
 class Tab:
-    def __init__(self) -> None:
+    def __init__(self, tab_height: float) -> None:
+        self.tab_height = tab_height
         self.url = None
         families = tkfont.families()
         cjk = [f for f in families if any(k in f for k in ["WenQuanYi", "lxgw", "LXGW", "cjk", "CJK", "Hei", "Song"])]
         print(cjk)
 
-        self.scroll = 0
+        self.scroll = .0
 
     def scrollup_handler(self):
         self.scroll -= SCROLL_STEP
         if self.scroll < 0:
-            self.scroll = 0
+            self.scroll = .0
 
     def scrolldown_handler(self):
-        max_y = max(self.document.height + 2 * VSTEP - HEIGHT, 0)
+        max_y = max(self.document.height + 2 * VSTEP - self.tab_height, 0)
         self.scroll = min(self.scroll + SCROLL_STEP, max_y)
 
     def click_handler(self, x, y):
@@ -82,9 +82,8 @@ class Tab:
 
 
 
-    def draw(self, canvas: Canvas):
+    def draw(self, canvas: Canvas, offset: float):
         for cmd in self.draw_cmds:
-            if cmd.top > self.scroll + HEIGHT: continue
-            if cmd.bottom < self.scroll: continue
-            cmd.execute(self.scroll, canvas)
+            if not cmd.is_visable(self.scroll, self.scroll + self.tab_height): continue
+            cmd.execute(self.scroll - offset, canvas)
 

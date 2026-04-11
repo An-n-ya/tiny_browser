@@ -2,21 +2,9 @@ import tkinter
 
 from parser.html_nodes import Element, NullableNode, Text, Node
 from render import HEIGHT, WIDTH
-from render.draw import DrawCommand, DrawRect, DrawText
-from url import URL
-from tkinter import font as tkfont
-FONTS = {}
-def get_font(size, weight, style) -> tkfont.Font:
-    key = (size, weight, style)
-    if key not in FONTS:
-        font = tkfont.Font(
-            size=size,
-            weight=weight,
-            slant=style
-        )
-        label = tkinter.Label(font=font)
-        FONTS[key] = (font, label)
-    return FONTS[key][0]
+from render.draw import DrawCommand, DrawRect, DrawText, Rect
+from utils import get_font
+
 
 type Layout = BlockLayout | DocumentLayout | LineLayout | TextLayout
 type NullableLayout = None | Layout
@@ -187,18 +175,16 @@ class BlockLayout:
             ret += child.serialize(indent+2)
         return ret
 
+    def self_rect(self) -> Rect:
+        return Rect(self.x, self.y, self.x + self.width, self.y + self.height)
+
     def paint(self) -> list[DrawCommand]:
         cmds: list[DrawCommand] = []
-
-        if isinstance(self.node, Element) and self.node.tag == "pre":
-            x2, y2 = self.x + self.width, self.y + self.height
-            cmds.append(DrawRect(self.x, self.y, x2, y2, "gray"))
 
         if self.node is not None:
             bgcolor = self.node.style.get("background-color", "transparent")
             if bgcolor != "transparent":
-                x2, y2 = self.x + self.width, self.y + self.height
-                rect = DrawRect(self.x, self.y, x2, y2, bgcolor)
+                rect = DrawRect(self.self_rect(), bgcolor)
                 cmds.append(rect)
 
         return cmds

@@ -1,5 +1,5 @@
 WIDTH, HEIGHT = 800, 600
-SCROLL_STEP = 100
+SCROLL_STEP = 100.0
 HSTEP, VSTEP = 16, 16
 def show(body: str):
     in_tag = False
